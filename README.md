@@ -1,6 +1,6 @@
-# Farm Builder (Fabric, Minecraft 26.4.1) — wersja 0.10
+# Farm Builder (Fabric, Minecraft 26.4.1) — wersja 0.11
 
-**Uwaga:** mod nie był jeszcze kompilowany ani uruchamiany z grą. Pierwszy build może pokazać błędy.
+Mod jest budowany na GitHubie i sprawdzany na serwerze testowym (bez gracza i bez okna gry).
 
 ## Zbudowanie pliku .jar
 Na komputerze: zainstaluj JDK 25 i Gradle 9.8.0, w folderze projektu wpisz `gradle build`.
@@ -21,11 +21,11 @@ Na serwerze mod musi być i na serwerze, i u graczy.
 - **ZBUDUJ**: farma powstaje przed tobą, przedmioty znikają z ekwipunku (w kreatywnym nie).
 - Wiadra z wodą (2) nie są zużywane. Wiadro z lawą jest, puste wraca.
 - Potrzebne jest wolne miejsce (mod nie niszczy bloków).
-- Łączenie (automaty: arbuz, dynia, bambus, trzcina, kaktus, kurnik): gdy taka sama farma stoi do 48 bloków,
+- Łączenie (automaty: arbuz, dynia, bambus, trzcina, kurnik): gdy taka sama farma stoi do 48 bloków,
   mod proponuje dobudowanie do tych samych lejków i jednej skrzyni.
 
 ## Automatyka
-Arbuz, dynia, bambus, trzcina (automat), kaktus, kurnik: redstone i lejki. Piec i kompostownik przerabiają to,
+Arbuz, dynia, bambus, trzcina (automat), kurnik: redstone i lejki. Piec i kompostownik przerabiają to,
 co włożysz do górnej skrzyni. Pozostałe zbiera sam mod co 5 sekund do skrzyni obok farmy (gdy teren jest załadowany).
 Włóż do tej skrzyni: karmę (zagroda), nożyce (ul), puste wiadra (lawa). Farma mobów dobija, gdy stoisz przy szczelinie.
 Farmy zbudowane wersją 0.3 trzeba postawić od nowa.

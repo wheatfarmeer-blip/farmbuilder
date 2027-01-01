@@ -129,7 +129,7 @@ public final class Farms {
         new Farm("pale_oak", "Blady dąb", Category.WOOD, Level.MEDIUM, "Sadzonki 2x2, auto-ścinka", false,
             n -> bigTrees(n * 2, "minecraft:pale_oak_sapling")),
 
-        new Farm("cactus", "Kaktus (automat)", Category.CRAFT, Level.MEDIUM, "Płot łamie kaktus, lejki zbierają", true,
+        new Farm("cactus", "Kaktus (automat)", Category.CRAFT, Level.MEDIUM, "8 kaktusów, auto-zbiór do skrzyni", false,
             n -> cactus(n)),
         new Farm("nether_wart", "Netherowe brodawki", Category.CRAFT, Level.SIMPLE, "Auto-zbiór do skrzyni", false,
             n -> wart(n)),
@@ -341,15 +341,11 @@ public final class Farms {
         return m;
     }
 
-    /** Piętra po 10 kaktusów, 4 piece i kolumna bąbelkowa z miejscem na odbiór XP. */
+    /** Piętra po 10 kaktusów (zbiera mod), 4 piece i kolumna bąbelkowa z miejscem na odbiór XP. */
     private static Map<Pos, String> cactusXp(int layers) {
         Map<Pos, String> m = new LinkedHashMap<>();
-        for (int i = 0; i < layers; i++) {
-            for (Map.Entry<Pos, String> cell : cactus(10).entrySet()) {
-                Pos p = cell.getKey();
-                put(m, p.x(), p.y() + i * 4, p.z(), cell.getValue());
-            }
-        }
+        put(m, -1, 0, 1, "minecraft:chest[facing=north]"); // kaktusy i węgiel
+        for (int i = 0; i < layers; i++) cactusRow(m, 10, i * 4);
         for (int x = 0; x < 4; x++) {
             put(m, x, 0, 6, STONE);
             put(m, x, 1, 6, "minecraft:furnace[facing=north]");
@@ -475,14 +471,18 @@ public final class Farms {
         }
     }
 
+    /** Rząd kaktusów co 2 bloki; ścina je mod, bo spadające kaktusy niszczyłyby się o roślinę. */
+    private static void cactusRow(Map<Pos, String> m, int count, int y) {
+        for (int i = 0; i < count; i++) {
+            put(m, i * 2, y, 1, STONE);
+            put(m, i * 2, y + 1, 1, "minecraft:sand");
+            put(m, i * 2, y + 2, 1, "minecraft:cactus");
+        }
+    }
+
     private static Map<Pos, String> cactus(int n) {
         Map<Pos, String> m = new LinkedHashMap<>();
-        hopperFloor(m, n * 3, 3);
-        for (int i = 0; i < n; i++) {
-            put(m, i * 3 + 1, 1, 1, "minecraft:sand");
-            put(m, i * 3 + 1, 2, 1, "minecraft:cactus");
-            put(m, i * 3 + 2, 3, 1, "minecraft:oak_fence");
-        }
+        cactusRow(m, n * 8, 0);
         return m;
     }
 

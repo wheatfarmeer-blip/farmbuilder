@@ -41,11 +41,6 @@ public final class SelfTest {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (placed.isEmpty()) return;
             ticks++;
-            // kaktus: 20 kolejnych "wyrośnięć", żeby zmierzyć straty
-            if (ticks > 200 && ticks <= 600 && ticks % 20 == 0) {
-                placed.stream().filter(p -> p.farm().id().equals("cactus"))
-                    .forEach(p -> stimulate(server.overworld(), p));
-            }
             if (ticks == 200) {
                 placed.forEach(p -> structure(server.overworld(), p));
                 placed.forEach(p -> stimulate(server.overworld(), p));
@@ -194,7 +189,12 @@ public final class SelfTest {
                     }
                 }
             }
-            case "cactus" -> set(level, at(e, 1, 3, 1), Blocks.CACTUS.defaultBlockState());
+            case "cactus_xp" -> {
+                put(firstChest(level, p), 0, Items.COAL, 4);
+                for (Map.Entry<Pos, String> cell : p.farm().blocks(e.units).entrySet()) {
+                    grow(level, at(e, cell.getKey()), cell.getValue(), e);
+                }
+            }
             case "furnace" -> {
                 put(chest(level, at(e, 0, 3, 0)), 0, Items.CACTUS, 2);
                 put(chest(level, at(e, 1, 2, 0)), 0, Items.COAL, 2);
@@ -237,6 +237,8 @@ public final class SelfTest {
             set(level, spot, fruit.defaultBlockState());
         } else if (expected.equals("minecraft:sugar_cane") || expected.equals("minecraft:kelp")) {
             set(level, pos.above(), (expected.endsWith("kelp") ? Blocks.KELP : Blocks.SUGAR_CANE).defaultBlockState());
+        } else if (expected.equals("minecraft:cactus")) {
+            set(level, pos.above(), Blocks.CACTUS.defaultBlockState());
         } else if (expected.endsWith("_sapling") || expected.endsWith("_propagule")) {
             set(level, pos, Blocks.OAK_LOG.defaultBlockState());
             set(level, pos.above(), Blocks.OAK_LOG.defaultBlockState());
@@ -258,6 +260,7 @@ public final class SelfTest {
             case "cane_s", "cane_a" -> Items.SUGAR_CANE;
             case "bamboo" -> Items.BAMBOO;
             case "cactus" -> Items.CACTUS;
+            case "cactus_xp" -> BuiltInRegistries.ITEM.getValue(Identifier.parse("minecraft:green_dye"));
             case "nether_wart" -> Items.NETHER_WART;
             case "cobble" -> Items.COBBLESTONE;
             case "basalt" -> Items.BASALT;
@@ -272,7 +275,8 @@ public final class SelfTest {
             default -> null;
         };
         if (wanted == null) return;
-        Container chest = firstChest(level, p);
+        Container chest = p.farm().id().equals("cactus_xp")
+            ? chest(level, at(p.entry(), -1, 1, 6)) : firstChest(level, p);
         int count = 0;
         if (chest != null) {
             for (int i = 0; i < chest.getContainerSize(); i++) {
