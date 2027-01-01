@@ -34,7 +34,7 @@ public final class Builder {
 
     private Builder() {}
 
-    private record Placement(BlockPos pos, String state) {}
+    record Placement(BlockPos pos, String state) {}
 
     public static void sendNearby(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
@@ -123,17 +123,9 @@ public final class Builder {
             plan.add(new Placement(at, cell.getValue()));
         }
 
-        // Kolejność: konstrukcja, płyny, redstone, rośliny
-        plan.sort(Comparator.comparingInt(pl -> stage(pl.state())));
-
-        List<BlockState> states = new ArrayList<>(plan.size());
+        List<BlockState> states;
         try {
-            for (Placement pl : plan) {
-                states.add(BlockStateParser
-                    .parseForBlock(level.registryAccess().lookupOrThrow(Registries.BLOCK), pl.state(), false)
-                    .blockState()
-                    .rotate(rotation));
-            }
+            states = prepare(level, plan, rotation);
         } catch (CommandSyntaxException e) {
             say(player, "Błąd schematu: " + e.getMessage());
             return;
@@ -153,13 +145,7 @@ public final class Builder {
             need.forEach((id, amount) -> consume(player, id, amount));
         }
 
-        for (int i = 0; i < plan.size(); i++) {
-            BlockPos at = plan.get(i).pos();
-            BlockState state = Block.updateFromNeighbourShapes(states.get(i), level, at);
-            // płyny i pył po aktualizacji kształtu zostają bez zmian; rośliny bez podłoża byłyby powietrzem
-            if (state.isAir()) state = states.get(i);
-            level.setBlock(at, state, Block.UPDATE_ALL);
-        }
+        place(level, plan, states);
 
         if (old != null) {
             old.units = total;
@@ -179,6 +165,30 @@ public final class Builder {
         }
         Store.save(level.getServer(), saved);
         say(player, (old != null ? "Rozbudowano: " : "Zbudowano: ") + farm.name() + ". " + farm.note());
+    }
+
+    /** Sortuje plan (konstrukcja, płyny, redstone, rośliny) i zamienia napisy na stany bloków. */
+    static List<BlockState> prepare(ServerLevel level, List<Placement> plan, Rotation rotation)
+            throws CommandSyntaxException {
+        plan.sort(Comparator.comparingInt(pl -> stage(pl.state())));
+        List<BlockState> states = new ArrayList<>(plan.size());
+        for (Placement pl : plan) {
+            states.add(BlockStateParser
+                .parseForBlock(level.registryAccess().lookupOrThrow(Registries.BLOCK), pl.state(), false)
+                .blockState()
+                .rotate(rotation));
+        }
+        return states;
+    }
+
+    static void place(ServerLevel level, List<Placement> plan, List<BlockState> states) {
+        for (int i = 0; i < plan.size(); i++) {
+            BlockPos at = plan.get(i).pos();
+            BlockState state = Block.updateFromNeighbourShapes(states.get(i), level, at);
+            // płyny i pył po aktualizacji kształtu zostają bez zmian; rośliny bez podłoża byłyby powietrzem
+            if (state.isAir()) state = states.get(i);
+            level.setBlock(at, state, Block.UPDATE_ALL);
+        }
     }
 
     /** Najbliższa istniejąca farma tego typu, której skrzynia nadal stoi. */

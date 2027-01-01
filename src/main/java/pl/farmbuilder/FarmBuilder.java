@@ -11,6 +11,8 @@ public class FarmBuilder implements ModInitializer {
     @Override
     public void onInitialize() {
         Payloads.register();
+        // test uruchamiany tylko na serwerze budującym (zmienna FARMBUILDER_SELFTEST)
+        if (System.getenv("FARMBUILDER_SELFTEST") != null) pl.farmbuilder.server.SelfTest.register();
         ServerTickEvents.END_SERVER_TICK.register(Harvester::tick);
         ServerPlayNetworking.registerGlobalReceiver(Payloads.Build.TYPE,
             (payload, context) -> Builder.build(context.player(), payload));

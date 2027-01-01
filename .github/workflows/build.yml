@@ -10,5 +10,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 9.8.0 }
       - run: gradle build
+      - name: Test na serwerze Minecraft
+        timeout-minutes: 12
+        env: { FARMBUILDER_SELFTEST: "1" }
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'level-type=minecraft\\:flat\nonline-mode=false\npause-when-empty-seconds=0\nmax-tick-time=-1\nspawn-monsters=false\n' > run/server.properties
+          gradle runServer 2>&1 | tee server.log
+          grep SELFTEST server.log
+          grep -q "SELFTEST DONE farms=.* failures=0" server.log
       - uses: actions/upload-artifact@v4
         with: { name: farmbuilder, path: build/libs/*.jar }
