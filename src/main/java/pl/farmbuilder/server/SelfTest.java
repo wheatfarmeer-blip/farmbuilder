@@ -32,6 +32,7 @@ public final class SelfTest {
     private static final List<Placed> placed = new ArrayList<>();
     private static int ticks;
     private static int failures;
+    private static Store.Entry hub;
 
     private SelfTest() {}
 
@@ -46,6 +47,14 @@ public final class SelfTest {
             }
             if (ticks == 900) {
                 placed.forEach(p -> production(server.overworld(), p));
+                List<Store.Entry> entries = Store.load(server);
+                entries.add(hub);
+                Store.save(server, entries);
+            }
+            if (ticks == 1150) {
+                Container storage = chest(server.overworld(), at(hub, 2, 0, 0));
+                if (storage == null || storage.isEmpty()) fail("hub nic nie zniósł");
+                else log("OK hub");
                 log("DONE farms=" + placed.size() + " failures=" + failures);
                 server.halt(false);
             }
@@ -92,7 +101,9 @@ public final class SelfTest {
                     e.units = 2;
                     place(level, e, Materials.added(farm.blocks(1), farm.blocks(2)), false);
                 }
-                entries.add(e);
+                // magazyn sprawdzany osobno, bo zabiera plony z innych skrzyń
+                if (farm.id().equals("hub")) hub = e;
+                else entries.add(e);
                 placed.add(new Placed(farm, e));
             } catch (Exception ex) {
                 fail(farm.id() + " nie dał się postawić: " + ex);
@@ -125,7 +136,8 @@ public final class SelfTest {
             boolean ok = actual.equals(expected)
                 || expected.equals("minecraft:cauldron") && actual.equals("minecraft:lava_cauldron")
                 || expected.equals("minecraft:cave_vines") && actual.equals("minecraft:cave_vines_plant")
-                || expected.equals("minecraft:kelp") && actual.equals("minecraft:kelp_plant");
+                || expected.equals("minecraft:kelp") && actual.equals("minecraft:kelp_plant")
+                || expected.equals("minecraft:water") && actual.equals("minecraft:bubble_column");
             if (!ok) {
                 wrong++;
                 example = cell.getKey() + " miało być " + expected + ", jest " + actual;
