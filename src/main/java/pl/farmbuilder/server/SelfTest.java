@@ -41,6 +41,11 @@ public final class SelfTest {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (placed.isEmpty()) return;
             ticks++;
+            // kaktus: 20 kolejnych "wyrośnięć", żeby zmierzyć straty
+            if (ticks > 200 && ticks <= 600 && ticks % 20 == 0) {
+                placed.stream().filter(p -> p.farm().id().equals("cactus"))
+                    .forEach(p -> stimulate(server.overworld(), p));
+            }
             if (ticks == 200) {
                 placed.forEach(p -> structure(server.overworld(), p));
                 placed.forEach(p -> stimulate(server.overworld(), p));
