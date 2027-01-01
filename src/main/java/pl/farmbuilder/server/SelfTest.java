@@ -262,7 +262,21 @@ public final class SelfTest {
                 if (chest.getItem(i).is(wanted)) count += chest.getItem(i).getCount();
             }
         }
-        if (count == 0) fail(p.farm().id() + " nic nie zebrała");
+        if (count == 0) {
+            StringBuilder info = new StringBuilder(chest == null ? " brak skrzyni;" : " skrzynia:");
+            if (chest != null) {
+                for (int i = 0; i < chest.getContainerSize(); i++) {
+                    if (!chest.getItem(i).isEmpty()) info.append(' ').append(chest.getItem(i));
+                }
+            }
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (Map.Entry<Pos, String> cell : p.farm().blocks(p.entry().units).entrySet()) {
+                BlockState state = level.getBlockState(at(p.entry(), cell.getKey()));
+                if (seen.add(cell.getValue())) info.append(" | ").append(cell.getKey().x()).append(',')
+                    .append(cell.getKey().y()).append(',').append(cell.getKey().z()).append('=').append(state);
+            }
+            fail(p.farm().id() + " nic nie zebrała;" + info);
+        }
         else log("OK " + p.farm().id() + " zebrano " + count);
     }
 }
