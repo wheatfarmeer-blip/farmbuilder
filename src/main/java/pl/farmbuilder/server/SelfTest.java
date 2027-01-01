@@ -250,7 +250,7 @@ public final class SelfTest {
             case "obsidian" -> Items.OBSIDIAN;
             case "honey" -> Items.HONEYCOMB;
             case "snow" -> Items.SNOWBALL;
-            case "furnace" -> Items.GREEN_DYE;
+            case "furnace" -> BuiltInRegistries.ITEM.getValue(Identifier.parse("minecraft:green_dye"));
             case "bone_meal" -> Items.BONE_MEAL;
             default -> null;
         };
