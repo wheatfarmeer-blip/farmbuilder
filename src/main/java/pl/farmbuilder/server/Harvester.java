@@ -231,7 +231,7 @@ public final class Harvester {
     /** Zbiera dojrzałą roślinę; jedno nasiono z dropu idzie na ponowne sadzenie. */
     private static void replant(ServerLevel level, BlockPos at, BlockState ripe, BlockState young,
                                 String block, Container chest) {
-        List<ItemStack> drops = Block.getDrops(ripe, level, at, null);
+        List<ItemStack> drops = Block.getDrops(ripe, level, at, null, null, ItemStack.EMPTY);
         Item seed = seed(block);
         for (ItemStack drop : drops) {
             if (drop.is(seed)) {
@@ -251,7 +251,7 @@ public final class Harvester {
     }
 
     private static void harvest(ServerLevel level, BlockPos at, BlockState state, Container chest) {
-        List<ItemStack> drops = Block.getDrops(state, level, at, null);
+        List<ItemStack> drops = Block.getDrops(state, level, at, null, null, ItemStack.EMPTY);
         // bazalt i bruk bez kilofa nie dają dropu w tabeli łupów
         if (state.is(Blocks.COBBLESTONE) || state.is(Blocks.BASALT)) drops = List.of(new ItemStack(state.getBlock()));
         level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);

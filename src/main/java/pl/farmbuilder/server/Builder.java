@@ -262,9 +262,13 @@ public final class Builder {
         if (id.equals(Materials.LAVA_BUCKET)) {
             for (int i = 0; i < amount; i++) {
                 ItemStack bucket = new ItemStack(Items.BUCKET);
-                if (!inventory.add(bucket)) player.drop(bucket, false);
+                if (!inventory.add(bucket)) Block.popResource(level(player), player.blockPosition(), bucket);
             }
         }
+    }
+
+    private static ServerLevel level(ServerPlayer player) {
+        return (ServerLevel) player.level();
     }
 
     private static void say(ServerPlayer player, String text) {
