@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "farmbuilder",
+  "version": "${version}",
+  "name": "Farm Builder",
+  "description": "Wybierz farmę w GUI, a mod zbuduje ją z przedmiotów z ekwipunku.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["pl.farmbuilder.FarmBuilder"],
+    "client": ["pl.farmbuilder.client.FarmBuilderClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
